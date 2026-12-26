@@ -1,0 +1,3535 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>গ্রাম রক্ষা অভিযান — ধাপ ১</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .pill {
+      background: #1e293b;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+    }
+    .stage {
+      flex: 1;
+      position: relative;
+      background: linear-gradient(180deg, #38bdf8 0%, #86efac 42%, #166534 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .design-card {
+      width: min(560px, 100%);
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 16px;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    .design-card h1 { font-size: 20px; margin-bottom: 8px; color: #fde047; }
+    .minimap {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 92px;
+      height: 92px;
+      border-radius: 12px;
+      border: 2px solid rgba(255,255,255,0.5);
+      background: rgba(20, 83, 45, 0.85);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+    }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      background: #020617;
+    }
+    .pad {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 2px solid #475569;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .actions { display: flex; gap: 12px; }
+    .btn {
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      background: #eab308;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud-top">
+    <div class="pill">❤️ লাইফ: ১০০</div>
+    <div class="pill">🎯 লেভেল ১</div>
+    <div class="pill">⭐ স্কোর: ০</div>
+  </div>
+  <div class="stage">
+    <div class="minimap">ম্যাপ</div>
+    <div class="design-card">
+      <h1>গ্রাম রক্ষা অভিযান</h1>
+      <p>ধাপ ১: HUD, মিনি-ম্যাপ, টাচ কন্ট্রোল ও লেআউট যাচাই।</p>
+      <p>পরবর্তী ধাপে (ধাপ ২) আমরা রাস্তা, বাড়িঘর, গাছপালা ও নদীর 3D পরিবেশ যোগ করব।</p>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="pad">জয়স্টিক</div>
+    <div class="actions">
+      <button class="btn" type="button">দৌড়</button>
+      <button class="btn" type="button">আক্রমণ</button>
+    </div>
+  </div>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>গ্রাম রক্ষা অভিযান — ধাপ ২ (3D পরিবেশ)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      overflow: hidden;
+      background: #87ceeb;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    canvas { display: block; width: 100vw; height: 100dvh; }
+    .hud {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .badge {
+      background: rgba(15, 23, 42, 0.8);
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .hint {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.78);
+      color: #fde047;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div class="badge">🎮 গ্রাম রক্ষা অভিযান — ধাপ ২</div>
+    <div class="badge">3D পরিবেশ</div>
+  </div>
+  <div class="hint">আঙুল বা মাউস দিয়ে ড্র্যাগ করে চারপাশ ঘুরিয়ে দেখুন</div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // ১. দৃশ্য (Scene) ও ক্যামেরা
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.Fog(0x87ceeb, 45, 130);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 250);
+    camera.position.set(0, 18, 32);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.maxPolarAngle = Math.PI / 2 - 0.08;
+    controls.minDistance = 8;
+    controls.maxDistance = 65;
+
+    // ২. আলো (Lighting)
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+    scene.add(ambientLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.1);
+    sunLight.position.set(30, 45, 25);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.left = -45;
+    sunLight.shadow.camera.right = 45;
+    sunLight.shadow.camera.top = 45;
+    sunLight.shadow.camera.bottom = -45;
+    scene.add(sunLight);
+
+    // ৩. গ্রামের সবুজ মাঠ (Ground)
+    const groundGeo = new THREE.PlaneGeometry(140, 140);
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x4d9a3e, roughness: 0.9 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // ৪. রাস্তা (Road)
+    const roadGeo = new THREE.PlaneGeometry(8, 120);
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x9c7f5b, roughness: 1 });
+    const road = new THREE.Mesh(roadGeo, roadMat);
+    road.rotation.x = -Math.PI / 2;
+    road.position.set(0, 0.03, 0);
+    road.receiveShadow = true;
+    scene.add(road);
+
+    // আড়াআড়ি ছোট রাস্তা
+    const crossRoad = new THREE.Mesh(new THREE.PlaneGeometry(70, 5), roadMat);
+    crossRoad.rotation.x = -Math.PI / 2;
+    crossRoad.position.set(0, 0.04, -5);
+    crossRoad.receiveShadow = true;
+    scene.add(crossRoad);
+
+    // ৫. নদী (River)
+    const riverGeo = new THREE.PlaneGeometry(18, 140);
+    const riverMat = new THREE.MeshStandardMaterial({
+      color: 0x1d8cf8,
+      roughness: 0.15,
+      metalness: 0.25,
+      transparent: true,
+      opacity: 0.9
+    });
+    const river = new THREE.Mesh(riverGeo, riverMat);
+    river.rotation.x = -Math.PI / 2;
+    river.position.set(34, 0.06, 0);
+    scene.add(river);
+
+    // ৬. বাড়িঘর তৈরির ফাংশন (Houses)
+    function createHouse(x, z, rotY = 0, wallColor = 0xf5e6c8, roofColor = 0xb94a3e) {
+      const house = new THREE.Group();
+
+      const wall = new THREE.Mesh(
+        new THREE.BoxGeometry(5, 3.2, 4),
+        new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.85 })
+      );
+      wall.position.y = 1.6;
+      wall.castShadow = true;
+      wall.receiveShadow = true;
+      house.add(wall);
+
+      const roof = new THREE.Mesh(
+        new THREE.ConeGeometry(4.2, 2.4, 4),
+        new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.7 })
+      );
+      roof.position.y = 4.4;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      house.add(roof);
+
+      const door = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 1.8, 0.15),
+        new THREE.MeshStandardMaterial({ color: 0x5c3a21 })
+      );
+      door.position.set(0, 0.9, 2.02);
+      house.add(door);
+
+      house.position.set(x, 0, z);
+      house.rotation.y = rotY;
+      scene.add(house);
+    }
+
+    createHouse(-11, -16, Math.PI / 2, 0xf5e6c8, 0xb94a3e);
+    createHouse(-13, 6, Math.PI / 2, 0xe8d9b5, 0x3b6e8c);
+    createHouse(11, -18, -Math.PI / 2, 0xf2e8cf, 0x9e3f2d);
+    createHouse(12, 8, -Math.PI / 2, 0xede0d4, 0x6b705c);
+    createHouse(-22, -16, 0, 0xf4ecd8, 0xa44a3f);
+
+    // ৭. গাছপালা তৈরির ফাংশন (Trees)
+    function createTree(x, z, scale = 1) {
+      const tree = new THREE.Group();
+
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.42, 2.6, 8),
+        new THREE.MeshStandardMaterial({ color: 0x6d4c41 })
+      );
+      trunk.position.y = 1.3;
+      trunk.castShadow = true;
+      tree.add(trunk);
+
+      const leaves = new THREE.Mesh(
+        new THREE.ConeGeometry(1.9, 4.2, 8),
+        new THREE.MeshStandardMaterial({ color: 0x2e7d32 })
+      );
+      leaves.position.y = 4.1;
+      leaves.castShadow = true;
+      tree.add(leaves);
+
+      tree.position.set(x, 0, z);
+      tree.scale.setScalar(scale);
+      scene.add(tree);
+    }
+
+    const treePositions = [
+      [-7, -26, 1.1], [-18, -26, 1.3], [-26, -8, 1.0], [-20, 14, 1.2],
+      [-8, 18, 0.9], [7, -28, 1.2], [19, -25, 1.0], [21, -8, 1.3],
+      [20, 14, 1.1], [8, 22, 1.0], [23, 2, 0.9], [-28, 6, 1.2]
+    ];
+    treePositions.forEach(([x, z, s]) => createTree(x, z, s));
+
+    // ৮. স্ক্রিন রিসাইজ সাপোর্ট
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ৯. অ্যানিমেশন লুপ
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>গ্রাম রক্ষা অভিযান — ধাপ ৩ (চরিত্র ও চলাচল)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body {
+      overflow: hidden;
+      background: #87ceeb;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    canvas { display: block; width: 100vw; height: 100dvh; }
+    .hud {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .badge {
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .hint {
+      position: fixed;
+      top: 54px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.72);
+      color: #fde047;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    /* পরীক্ষার জন্য প্রাথমিক টাচ বাটন (ধাপ ৪-এ পূর্ণাঙ্গ জয়স্টিক ও ম্যাপ আসবে) */
+    .touch-controls {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: 52px 52px 52px;
+      grid-template-rows: 52px 52px 52px;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .ctrl-btn {
+      background: rgba(15, 23, 42, 0.75);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      touch-action: none;
+    }
+    .ctrl-btn:active, .ctrl-btn.active {
+      background: #eab308;
+      color: #0f172a;
+    }
+    .run-btn {
+      pointer-events: auto;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: rgba(234, 179, 8, 0.88);
+      color: #0f172a;
+      border: 2px solid #fef08a;
+      font-weight: 800;
+      font-size: 14px;
+      touch-action: none;
+    }
+    .run-btn.active {
+      background: #ef4444;
+      color: #fff;
+      border-color: #fecaca;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div class="badge">🎮 গ্রাম রক্ষা অভিযান — ধাপ ৩</div>
+    <div class="badge" id="statusBadge">স্থির</div>
+  </div>
+  <div class="hint">PC: WASD / Arrow + Shift (দৌড়) | মোবাইল: নিচের বোতাম</div>
+
+  <div class="touch-controls">
+    <div class="dpad">
+      <div></div>
+      <button class="ctrl-btn" data-dir="forward">▲</button>
+      <div></div>
+      <button class="ctrl-btn" data-dir="left">◀</button>
+      <button class="ctrl-btn" data-dir="backward">▼</button>
+      <button class="ctrl-btn" data-dir="right">▶</button>
+    </div>
+    <button class="run-btn" id="runBtn">দৌড়</button>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // ১. দৃশ্য ও ক্যামেরা
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.Fog(0x87ceeb, 45, 130);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 250);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    // ২. আলো
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.1);
+    sunLight.position.set(30, 45, 25);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.left = -45;
+    sunLight.shadow.camera.right = 45;
+    sunLight.shadow.camera.top = 45;
+    sunLight.shadow.camera.bottom = -45;
+    scene.add(sunLight);
+
+    // ৩. পরিবেশ (মাঠ, রাস্তা, নদী, বাড়ি, গাছ)
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(140, 140),
+      new THREE.MeshStandardMaterial({ color: 0x4d9a3e, roughness: 0.9 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x9c7f5b, roughness: 1 });
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(8, 120), roadMat);
+    road.rotation.x = -Math.PI / 2;
+    road.position.set(0, 0.03, 0);
+    road.receiveShadow = true;
+    scene.add(road);
+
+    const crossRoad = new THREE.Mesh(new THREE.PlaneGeometry(70, 5), roadMat);
+    crossRoad.rotation.x = -Math.PI / 2;
+    crossRoad.position.set(0, 0.04, -5);
+    crossRoad.receiveShadow = true;
+    scene.add(crossRoad);
+
+    const river = new THREE.Mesh(
+      new THREE.PlaneGeometry(18, 140),
+      new THREE.MeshStandardMaterial({ color: 0x1d8cf8, roughness: 0.15, metalness: 0.25, transparent: true, opacity: 0.9 })
+    );
+    river.rotation.x = -Math.PI / 2;
+    river.position.set(34, 0.06, 0);
+    scene.add(river);
+
+    function createHouse(x, z, rotY = 0, wallColor = 0xf5e6c8, roofColor = 0xb94a3e) {
+      const house = new THREE.Group();
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(5, 3.2, 4), new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.85 }));
+      wall.position.y = 1.6;
+      wall.castShadow = true;
+      wall.receiveShadow = true;
+      house.add(wall);
+
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(4.2, 2.4, 4), new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.7 }));
+      roof.position.y = 4.4;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      house.add(roof);
+
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.8, 0.15), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
+      door.position.set(0, 0.9, 2.02);
+      house.add(door);
+
+      house.position.set(x, 0, z);
+      house.rotation.y = rotY;
+      scene.add(house);
+    }
+    createHouse(-11, -16, Math.PI / 2, 0xf5e6c8, 0xb94a3e);
+    createHouse(-13, 6, Math.PI / 2, 0xe8d9b5, 0x3b6e8c);
+    createHouse(11, -18, -Math.PI / 2, 0xf2e8cf, 0x9e3f2d);
+    createHouse(12, 8, -Math.PI / 2, 0xede0d4, 0x6b705c);
+    createHouse(-22, -16, 0, 0xf4ecd8, 0xa44a3f);
+
+    function createTree(x, z, scale = 1) {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 2.6, 8), new THREE.MeshStandardMaterial({ color: 0x6d4c41 }));
+      trunk.position.y = 1.3;
+      trunk.castShadow = true;
+      tree.add(trunk);
+
+      const leaves = new THREE.Mesh(new THREE.ConeGeometry(1.9, 4.2, 8), new THREE.MeshStandardMaterial({ color: 0x2e7d32 }));
+      leaves.position.y = 4.1;
+      leaves.castShadow = true;
+      tree.add(leaves);
+
+      tree.position.set(x, 0, z);
+      tree.scale.setScalar(scale);
+      scene.add(tree);
+    }
+    [
+      [-7, -26, 1.1], [-18, -26, 1.3], [-26, -8, 1.0], [-20, 14, 1.2],
+      [-8, 18, 0.9], [7, -28, 1.2], [19, -25, 1.0], [21, -8, 1.3],
+      [20, 14, 1.1], [8, 22, 1.0], [23, 2, 0.9], [-28, 6, 1.2]
+    ].forEach(([x, z, s]) => createTree(x, z, s));
+
+    // ৪. সৈনিক চরিত্র (Soldier Character)
+    const soldier = new THREE.Group();
+    const uniformMat = new THREE.MeshStandardMaterial({ color: 0x3b5323, roughness: 0.8 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xd9a077, roughness: 0.7 });
+    const gearMat = new THREE.MeshStandardMaterial({ color: 0x22252a, roughness: 0.6 });
+
+    // শরীর (Torso)
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.5), uniformMat);
+    torso.position.y = 1.65;
+    torso.castShadow = true;
+    soldier.add(torso);
+
+    // মাথা ও হেলমেট
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), skinMat);
+    head.position.y = 2.55;
+    head.castShadow = true;
+    soldier.add(head);
+
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.37, 12, 8, 0, Math.PI * 2, 0, Math.PI / 1.7), uniformMat);
+    helmet.position.y = 2.68;
+    helmet.castShadow = true;
+    soldier.add(helmet);
+
+    // পা (হাঁটার অ্যানিমেশনের জন্য Pivot সহ)
+    function createLimb(w, h, d, yOffset, mat) {
+      const pivot = new THREE.Group();
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.y = yOffset;
+      mesh.castShadow = true;
+      pivot.add(mesh);
+      return pivot;
+    }
+
+    const leftLeg = createLimb(0.32, 1.0, 0.34, -0.5, uniformMat);
+    leftLeg.position.set(-0.22, 1.05, 0);
+    soldier.add(leftLeg);
+
+    const rightLeg = createLimb(0.32, 1.0, 0.34, -0.5, uniformMat);
+    rightLeg.position.set(0.22, 1.05, 0);
+    soldier.add(rightLeg);
+
+    const leftArm = createLimb(0.26, 0.9, 0.26, -0.4, uniformMat);
+    leftArm.position.set(-0.62, 2.15, 0);
+    soldier.add(leftArm);
+
+    const rightArm = createLimb(0.26, 0.9, 0.26, -0.4, uniformMat);
+    rightArm.position.set(0.62, 2.15, 0);
+    // রাইফেল (ডান হাতে)
+    const rifle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 1.15), gearMat);
+    rifle.position.set(0, -0.68, 0.45);
+    rightArm.add(rifle);
+    soldier.add(rightArm);
+
+    soldier.position.set(0, 0, 10);
+    scene.add(soldier);
+
+    // ৫. ইনপুট (Keyboard + Touch)
+    const input = { forward: false, backward: false, left: false, right: false, run: false };
+
+    const keyMap = {
+      KeyW: 'forward', ArrowUp: 'forward',
+      KeyS: 'backward', ArrowDown: 'backward',
+      KeyA: 'left', ArrowLeft: 'left',
+      KeyD: 'right', ArrowRight: 'right',
+      ShiftLeft: 'run', ShiftRight: 'run'
+    };
+
+    window.addEventListener('keydown', (e) => { if (keyMap[e.code]) input[keyMap[e.code]] = true; });
+    window.addEventListener('keyup', (e) => { if (keyMap[e.code]) input[keyMap[e.code]] = false; });
+
+    document.querySelectorAll('[data-dir]').forEach((btn) => {
+      const dir = btn.dataset.dir;
+      const start = (e) => { e.preventDefault(); input[dir] = true; btn.classList.add('active'); };
+      const end = (e) => { e.preventDefault(); input[dir] = false; btn.classList.remove('active'); };
+      btn.addEventListener('pointerdown', start);
+      btn.addEventListener('pointerup', end);
+      btn.addEventListener('pointerleave', end);
+      btn.addEventListener('pointercancel', end);
+    });
+
+    const runBtn = document.getElementById('runBtn');
+    const toggleRun = (e) => {
+      e.preventDefault();
+      input.run = !input.run;
+      runBtn.classList.toggle('active', input.run);
+    };
+    runBtn.addEventListener('pointerdown', toggleRun);
+
+    // ৬. গেম লুপ (Movement, Animation ও Follow Camera)
+    const statusBadge = document.getElementById('statusBadge');
+    const clock = new THREE.Clock();
+    const camOffset = new THREE.Vector3(0, 7.5, 12);
+    const currentCamPos = new THREE.Vector3(0, 10, 24);
+    let walkTime = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      const moveDir = new THREE.Vector3(
+        (input.right ? 1 : 0) - (input.left ? 1 : 0),
+        0,
+        (input.backward ? 1 : 0) - (input.forward ? 1 : 0)
+      );
+
+      const isMoving = moveDir.lengthSq() > 0;
+      if (isMoving) {
+        moveDir.normalize();
+        const speed = input.run ? 11.5 : 6.0;
+        soldier.position.addScaledVector(moveDir, speed * dt);
+
+        // বাউন্ডারি (নদীর ওপারে বা মাঠের বাইরে যাওয়া রোধ)
+        soldier.position.x = THREE.MathUtils.clamp(soldier.position.x, -48, 24);
+        soldier.position.z = THREE.MathUtils.clamp(soldier.position.z, -48, 48);
+
+        // চলার দিকে মুখ ঘোরানো
+        const targetAngle = Math.atan2(moveDir.x, moveDir.z);
+        soldier.rotation.y = targetAngle;
+
+        // হাঁটা / দৌড় অ্যানিমেশন
+        walkTime += dt * (input.run ? 14 : 8.5);
+        const swing = Math.sin(walkTime) * (input.run ? 0.8 : 0.48);
+        leftLeg.rotation.x = swing;
+        rightLeg.rotation.x = -swing;
+        leftArm.rotation.x = -swing * 0.8;
+        rightArm.rotation.x = -0.3 + swing * 0.35;
+
+        statusBadge.textContent = input.run ? 'দৌড়াচ্ছে' : 'হাঁটছে';
+      } else {
+        // স্থির অবস্থায় ফিরে আসা
+        leftLeg.rotation.x *= 0.85;
+        rightLeg.rotation.x *= 0.85;
+        leftArm.rotation.x *= 0.85;
+        rightArm.rotation.x = THREE.MathUtils.lerp(rightArm.rotation.x, -0.25, 0.15);
+        statusBadge.textContent = 'স্থির';
+      }
+
+      // মসৃণ ফলো ক্যামেরা
+      const desiredCamPos = soldier.position.clone().add(camOffset);
+      currentCamPos.lerp(desiredCamPos, 0.08);
+      camera.position.copy(currentCamPos);
+      camera.lookAt(soldier.position.x, soldier.position.y + 1.8, soldier.position.z);
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>গ্রাম রক্ষা অভিযান — ধাপ ৪ (গেম কন্ট্রোল)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body {
+      overflow: hidden;
+      background: #87ceeb;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    canvas.game-canvas { display: block; width: 100vw; height: 100dvh; }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .stats {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 175px;
+    }
+    .bar-wrap {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 3px;
+      position: relative;
+      height: 22px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+    .hp-fill { background: linear-gradient(90deg, #dc2626, #f97316); width: 100%; }
+    .st-fill { background: linear-gradient(90deg, #0284c7, #38bdf8); width: 100%; }
+    .bar-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    }
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: rgba(15, 23, 42, 0.85);
+      color: #fde047;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .right-hud {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .top-btns {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .icon-btn {
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      touch-action: manipulation;
+    }
+    #minimap {
+      width: 112px;
+      height: 112px;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.65);
+      background: rgba(20, 83, 45, 0.88);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+
+    /* Virtual Joystick */
+    .joystick-zone {
+      position: fixed;
+      left: 22px;
+      bottom: 22px;
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      touch-action: none;
+      z-index: 10;
+    }
+    .joystick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 54px;
+      height: 54px;
+      margin-left: -27px;
+      margin-top: -27px;
+      border-radius: 50%;
+      background: rgba(250, 204, 21, 0.92);
+      border: 2px solid #fef9c3;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      pointer-events: none;
+    }
+
+    /* Action Buttons */
+    .action-zone {
+      position: fixed;
+      right: 22px;
+      bottom: 24px;
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      z-index: 10;
+    }
+    .act-btn {
+      border: none;
+      border-radius: 50%;
+      font-weight: 800;
+      touch-action: none;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    }
+    .sprint-btn {
+      width: 66px;
+      height: 66px;
+      background: rgba(2, 132, 199, 0.92);
+      color: #fff;
+      border: 2px solid #bae6fd;
+      font-size: 13px;
+    }
+    .sprint-btn.active {
+      background: #eab308;
+      color: #0f172a;
+      border-color: #fef08a;
+    }
+    .fire-btn {
+      width: 88px;
+      height: 88px;
+      background: rgba(220, 38, 38, 0.94);
+      color: #fff;
+      border: 3px solid #fecaca;
+      font-size: 15px;
+    }
+    .fire-btn:active, .fire-btn.active {
+      transform: scale(0.94);
+      background: #f97316;
+    }
+
+    /* Pause Overlay */
+    .pause-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+    .pause-overlay.show { display: flex; }
+    .pause-card {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 18px;
+      padding: 24px;
+      width: min(320px, 88vw);
+      text-align: center;
+    }
+    .pause-card h2 { color: #fde047; margin-bottom: 10px; font-size: 20px; }
+    .pause-card p { font-size: 13px; color: #cbd5e1; margin-bottom: 18px; }
+    .resume-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: #eab308;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud-top">
+    <div class="stats">
+      <div class="bar-wrap">
+        <div class="bar-fill hp-fill" id="hpBar"></div>
+        <div class="bar-label" id="hpText">❤️ লাইফ: ১০০</div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-fill st-fill" id="stBar"></div>
+        <div class="bar-label" id="stText">⚡ স্ট্যামিনা: ১০০%</div>
+      </div>
+      <div class="chips">
+        <div class="chip" id="levelChip">লেভেল ১</div>
+        <div class="chip" id="scoreChip">পয়েন্ট: ০</div>
+      </div>
+    </div>
+
+    <div class="right-hud">
+      <div class="top-btns">
+        <button class="icon-btn" id="camBtn" type="button">📷 রিসেট</button>
+        <button class="icon-btn" id="pauseBtn" type="button">⏸ পজ</button>
+      </div>
+      <canvas id="minimap" width="112" height="112"></canvas>
+    </div>
+  </div>
+
+  <div class="joystick-zone" id="joystickZone">
+    <div class="joystick-knob" id="joystickKnob"></div>
+  </div>
+
+  <div class="action-zone">
+    <button class="act-btn sprint-btn" id="sprintBtn" type="button">দৌড়</button>
+    <button class="act-btn fire-btn" id="fireBtn" type="button">ফায়ার</button>
+  </div>
+
+  <div class="pause-overlay" id="pauseOverlay">
+    <div class="pause-card">
+      <h2>গেম পজ করা হয়েছে</h2>
+      <p>ধাপ ৪: জয়স্টিক, মিনি-ম্যাপ, লাইফ ও ফায়ার কন্ট্রোল পরীক্ষা চলছে।</p>
+      <button class="resume-btn" id="resumeBtn" type="button">চালিয়ে যান</button>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // ১. দৃশ্য ও ক্যামেরা
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.Fog(0x87ceeb, 45, 130);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 250);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.domElement.className = 'game-canvas';
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    // ২. আলো
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.1);
+    sunLight.position.set(30, 45, 25);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.left = -45;
+    sunLight.shadow.camera.right = 45;
+    sunLight.shadow.camera.top = 45;
+    sunLight.shadow.camera.bottom = -45;
+    scene.add(sunLight);
+
+    // ৩. পরিবেশ
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(140, 140),
+      new THREE.MeshStandardMaterial({ color: 0x4d9a3e, roughness: 0.9 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x9c7f5b, roughness: 1 });
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(8, 120), roadMat);
+    road.rotation.x = -Math.PI / 2;
+    road.position.set(0, 0.03, 0);
+    road.receiveShadow = true;
+    scene.add(road);
+
+    const crossRoad = new THREE.Mesh(new THREE.PlaneGeometry(70, 5), roadMat);
+    crossRoad.rotation.x = -Math.PI / 2;
+    crossRoad.position.set(0, 0.04, -5);
+    crossRoad.receiveShadow = true;
+    scene.add(crossRoad);
+
+    const river = new THREE.Mesh(
+      new THREE.PlaneGeometry(18, 140),
+      new THREE.MeshStandardMaterial({ color: 0x1d8cf8, roughness: 0.15, metalness: 0.25, transparent: true, opacity: 0.9 })
+    );
+    river.rotation.x = -Math.PI / 2;
+    river.position.set(34, 0.06, 0);
+    scene.add(river);
+
+    const houseCoords = [
+      [-11, -16, Math.PI / 2, 0xf5e6c8, 0xb94a3e],
+      [-13, 6, Math.PI / 2, 0xe8d9b5, 0x3b6e8c],
+      [11, -18, -Math.PI / 2, 0xf2e8cf, 0x9e3f2d],
+      [12, 8, -Math.PI / 2, 0xede0d4, 0x6b705c],
+      [-22, -16, 0, 0xf4ecd8, 0xa44a3f]
+    ];
+
+    houseCoords.forEach(([x, z, rotY, wallColor, roofColor]) => {
+      const house = new THREE.Group();
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(5, 3.2, 4), new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.85 }));
+      wall.position.y = 1.6;
+      wall.castShadow = true;
+      wall.receiveShadow = true;
+      house.add(wall);
+
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(4.2, 2.4, 4), new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.7 }));
+      roof.position.y = 4.4;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      house.add(roof);
+
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.8, 0.15), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
+      door.position.set(0, 0.9, 2.02);
+      house.add(door);
+
+      house.position.set(x, 0, z);
+      house.rotation.y = rotY;
+      scene.add(house);
+    });
+
+    const treeCoords = [
+      [-7, -26, 1.1], [-18, -26, 1.3], [-26, -8, 1.0], [-20, 14, 1.2],
+      [-8, 18, 0.9], [7, -28, 1.2], [19, -25, 1.0], [21, -8, 1.3],
+      [20, 14, 1.1], [8, 22, 1.0], [23, 2, 0.9], [-28, 6, 1.2]
+    ];
+    treeCoords.forEach(([x, z, s]) => {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 2.6, 8), new THREE.MeshStandardMaterial({ color: 0x6d4c41 }));
+      trunk.position.y = 1.3;
+      trunk.castShadow = true;
+      tree.add(trunk);
+
+      const leaves = new THREE.Mesh(new THREE.ConeGeometry(1.9, 4.2, 8), new THREE.MeshStandardMaterial({ color: 0x2e7d32 }));
+      leaves.position.y = 4.1;
+      leaves.castShadow = true;
+      tree.add(leaves);
+
+      tree.position.set(x, 0, z);
+      tree.scale.setScalar(s);
+      scene.add(tree);
+    });
+
+    // ৪. সৈনিক চরিত্র
+    const soldier = new THREE.Group();
+    const uniformMat = new THREE.MeshStandardMaterial({ color: 0x3b5323, roughness: 0.8 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xd9a077, roughness: 0.7 });
+    const gearMat = new THREE.MeshStandardMaterial({ color: 0x22252a, roughness: 0.6 });
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.5), uniformMat);
+    torso.position.y = 1.65;
+    torso.castShadow = true;
+    soldier.add(torso);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), skinMat);
+    head.position.y = 2.55;
+    head.castShadow = true;
+    soldier.add(head);
+
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.37, 12, 8, 0, Math.PI * 2, 0, Math.PI / 1.7), uniformMat);
+    helmet.position.y = 2.68;
+    helmet.castShadow = true;
+    soldier.add(helmet);
+
+    function createLimb(w, h, d, yOffset, mat) {
+      const pivot = new THREE.Group();
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.y = yOffset;
+      mesh.castShadow = true;
+      pivot.add(mesh);
+      return pivot;
+    }
+
+    const leftLeg = createLimb(0.32, 1.0, 0.34, -0.5, uniformMat);
+    leftLeg.position.set(-0.22, 1.05, 0);
+    soldier.add(leftLeg);
+
+    const rightLeg = createLimb(0.32, 1.0, 0.34, -0.5, uniformMat);
+    rightLeg.position.set(0.22, 1.05, 0);
+    soldier.add(rightLeg);
+
+    const leftArm = createLimb(0.26, 0.9, 0.26, -0.4, uniformMat);
+    leftArm.position.set(-0.62, 2.15, 0);
+    soldier.add(leftArm);
+
+    const rightArm = createLimb(0.26, 0.9, 0.26, -0.4, uniformMat);
+    rightArm.position.set(0.62, 2.15, 0);
+
+    const rifle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 1.15), gearMat);
+    rifle.position.set(0, -0.68, 0.45);
+    rightArm.add(rifle);
+
+    // মাজল ফ্ল্যাশ
+    const muzzleFlash = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xfde047 })
+    );
+    muzzleFlash.position.set(0, -0.68, 1.12);
+    muzzleFlash.visible = false;
+    rightArm.add(muzzleFlash);
+
+    soldier.add(rightArm);
+    soldier.position.set(0, 0, 10);
+    scene.add(soldier);
+
+    // ৫. গেম স্টেট ও HUD
+    const state = {
+      hp: 100,
+      stamina: 100,
+      score: 0,
+      level: 1,
+      paused: false,
+      fireCooldown: 0,
+      flashTimer: 0
+    };
+
+    const hpBar = document.getElementById('hpBar');
+    const hpText = document.getElementById('hpText');
+    const stBar = document.getElementById('stBar');
+    const stText = document.getElementById('stText');
+    const scoreChip = document.getElementById('scoreChip');
+
+    function updateHUD() {
+      hpBar.style.width = `${Math.max(0, state.hp)}%`;
+      hpText.textContent = `❤️ লাইফ: ${Math.round(state.hp)}`;
+      stBar.style.width = `${Math.max(0, state.stamina)}%`;
+      stText.textContent = `⚡ স্ট্যামিনা: ${Math.round(state.stamina)}%`;
+      scoreChip.textContent = `পয়েন্ট: ${state.score}`;
+    }
+
+    // ৬. বুলেট / ট্রেসার লজিক
+    const bullets = [];
+    function fireBullet() {
+      if (state.fireCooldown > 0 || state.paused) return;
+      state.fireCooldown = 0.22;
+      state.flashTimer = 0.06;
+      muzzleFlash.visible = true;
+
+      const dir = new THREE.Vector3(Math.sin(soldier.rotation.y), 0, Math.cos(soldier.rotation.y)).normalize();
+      const bullet = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 6, 6),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+      );
+      bullet.position.copy(soldier.position).add(new THREE.Vector3(0, 1.5, 0)).addScaledVector(dir, 1.3);
+      scene.add(bullet);
+      bullets.push({ mesh: bullet, dir, life: 1.2 });
+    }
+
+    // ৭. কন্ট্রোল (Keyboard + Virtual Joystick + Buttons)
+    const keys = { w: false, a: false, s: false, d: false, shift: false };
+    const joyVec = { x: 0, y: 0 };
+    let sprintToggle = false;
+    let firingHeld = false;
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.w = true;
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.s = true;
+      if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.a = true;
+      if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.d = true;
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.shift = true;
+      if (e.code === 'Space') firingHeld = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.w = false;
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.s = false;
+      if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.a = false;
+      if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.d = false;
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.shift = false;
+      if (e.code === 'Space') firingHeld = false;
+    });
+
+    // Joystick Pointer Logic
+    const zone = document.getElementById('joystickZone');
+    const knob = document.getElementById('joystickKnob');
+    let joyPointerId = null;
+    const maxRadius = 38;
+
+    function updateJoystick(clientX, clientY) {
+      const rect = zone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxRadius) {
+        dx = (dx / dist) * maxRadius;
+        dy = (dy / dist) * maxRadius;
+      }
+      knob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyVec.x = dx / maxRadius;
+      joyVec.y = dy / maxRadius;
+    }
+
+    zone.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      joyPointerId = e.pointerId;
+      zone.setPointerCapture(e.pointerId);
+      updateJoystick(e.clientX, e.clientY);
+    });
+    zone.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== joyPointerId) return;
+      updateJoystick(e.clientX, e.clientY);
+    });
+    function releaseJoystick(e) {
+      if (e.pointerId !== joyPointerId) return;
+      joyPointerId = null;
+      joyVec.x = 0;
+      joyVec.y = 0;
+      knob.style.transform = 'translate(0px, 0px)';
+    }
+    zone.addEventListener('pointerup', releaseJoystick);
+    zone.addEventListener('pointercancel', releaseJoystick);
+
+    const sprintBtn = document.getElementById('sprintBtn');
+    sprintBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sprintToggle = !sprintToggle;
+      sprintBtn.classList.toggle('active', sprintToggle);
+    });
+
+    const fireBtn = document.getElementById('fireBtn');
+    fireBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); firingHeld = true; fireBtn.classList.add('active'); fireBullet(); });
+    const stopFire = () => { firingHeld = false; fireBtn.classList.remove('active'); };
+    fireBtn.addEventListener('pointerup', stopFire);
+    fireBtn.addEventListener('pointerleave', stopFire);
+    fireBtn.addEventListener('pointercancel', stopFire);
+
+    // Pause & Camera Reset
+    const pauseOverlay = document.getElementById('pauseOverlay');
+    document.getElementById('pauseBtn').addEventListener('click', () => {
+      state.paused = true;
+      pauseOverlay.classList.add('show');
+    });
+    document.getElementById('resumeBtn').addEventListener('click', () => {
+      state.paused = false;
+      pauseOverlay.classList.remove('show');
+    });
+
+    const camOffset = new THREE.Vector3(0, 7.5, 12);
+    const currentCamPos = new THREE.Vector3(0, 10, 24);
+    document.getElementById('camBtn').addEventListener('click', () => {
+      currentCamPos.copy(soldier.position).add(camOffset);
+    });
+
+    // ৮. মিনি-ম্যাপ রেন্ডার
+    const miniCanvas = document.getElementById('minimap');
+    const miniCtx = miniCanvas.getContext('2d');
+    function drawMinimap() {
+      const w = miniCanvas.width;
+      const h = miniCanvas.height;
+      miniCtx.clearRect(0, 0, w, h);
+
+      const toMap = (x, z) => [
+        ((x + 55) / 110) * w,
+        ((z + 55) / 110) * h
+      ];
+
+      // নদী
+      miniCtx.fillStyle = '#38bdf8';
+      const [rx] = toMap(25, 0);
+      miniCtx.fillRect(rx, 0, w - rx, h);
+
+      // রাস্তা
+      miniCtx.fillStyle = '#d6b485';
+      const [roadX] = toMap(-4, 0);
+      miniCtx.fillRect(roadX, 0, 8, h);
+
+      // বাড়ি
+      miniCtx.fillStyle = '#f87171';
+      houseCoords.forEach(([x, z]) => {
+        const [mx, mz] = toMap(x, z);
+        miniCtx.fillRect(mx - 4, mz - 4, 8, 8);
+      });
+
+      // সৈনিক
+      const [sx, sz] = toMap(soldier.position.x, soldier.position.z);
+      miniCtx.fillStyle = '#fde047';
+      miniCtx.beginPath();
+      miniCtx.arc(sx, sz, 4.5, 0, Math.PI * 2);
+      miniCtx.fill();
+    }
+
+    // ৯. মেইন লুপ
+    const clock = new THREE.Clock();
+    let walkTime = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (!state.paused) {
+        const keyX = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+        const keyZ = (keys.s ? 1 : 0) - (keys.w ? 1 : 0);
+        const moveVec = new THREE.Vector3(
+          Math.abs(joyVec.x) > 0.08 ? joyVec.x : keyX,
+          0,
+          Math.abs(joyVec.y) > 0.08 ? joyVec.y : keyZ
+        );
+
+        const wantsSprint = keys.shift || sprintToggle;
+        const canSprint = wantsSprint && state.stamina > 3 && moveVec.lengthSq() > 0.02;
+
+        if (moveVec.lengthSq() > 0.02) {
+          if (moveVec.length() > 1) moveVec.normalize();
+          const speed = canSprint ? 11.5 : 6.2;
+          soldier.position.addScaledVector(moveVec, speed * dt);
+
+          soldier.position.x = THREE.MathUtils.clamp(soldier.position.x, -48, 23);
+          soldier.position.z = THREE.MathUtils.clamp(soldier.position.z, -48, 48);
+
+          soldier.rotation.y = Math.atan2(moveVec.x, moveVec.z);
+
+          walkTime += dt * (canSprint ? 14 : 8.5);
+          const swing = Math.sin(walkTime) * (canSprint ? 0.8 : 0.48);
+          leftLeg.rotation.x = swing;
+          rightLeg.rotation.x = -swing;
+          leftArm.rotation.x = -swing * 0.8;
+          rightArm.rotation.x = -0.3 + swing * 0.35;
+
+          if (canSprint) state.stamina = Math.max(0, state.stamina - 26 * dt);
+          else state.stamina = Math.min(100, state.stamina + 14 * dt);
+        } else {
+          leftLeg.rotation.x *= 0.85;
+          rightLeg.rotation.x *= 0.85;
+          leftArm.rotation.x *= 0.85;
+          rightArm.rotation.x = THREE.MathUtils.lerp(rightArm.rotation.x, -0.25, 0.15);
+          state.stamina = Math.min(100, state.stamina + 20 * dt);
+        }
+
+        if (firingHeld) fireBullet();
+        if (state.fireCooldown > 0) state.fireCooldown -= dt;
+        if (state.flashTimer > 0) {
+          state.flashTimer -= dt;
+          if (state.flashTimer <= 0) muzzleFlash.visible = false;
+        }
+
+        // বুলেট আপডেট
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          const b = bullets[i];
+          b.mesh.position.addScaledVector(b.dir, 36 * dt);
+          b.life -= dt;
+          if (b.life <= 0) {
+            scene.remove(b.mesh);
+            bullets.splice(i, 1);
+          }
+        }
+
+        // ক্যামেরা ফলো
+        const desiredCamPos = soldier.position.clone().add(camOffset);
+        currentCamPos.lerp(desiredCamPos, 0.08);
+        camera.position.copy(currentCamPos);
+        camera.lookAt(soldier.position.x, soldier.position.y + 1.8, soldier.position.z);
+
+        updateHUD();
+        drawMinimap();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>গ্রাম রক্ষা অভিযান — ধাপ ৫ (মিশন ও লেভেল)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body {
+      overflow: hidden;
+      background: #87ceeb;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    canvas.game-canvas { display: block; width: 100vw; height: 100dvh; }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .stats {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 185px;
+    }
+    .bar-wrap {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 3px;
+      position: relative;
+      height: 22px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+    .hp-fill { background: linear-gradient(90deg, #dc2626, #f97316); width: 100%; }
+    .st-fill { background: linear-gradient(90deg, #0284c7, #38bdf8); width: 100%; }
+    .bar-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    }
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: rgba(15, 23, 42, 0.85);
+      color: #fde047;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .mission-box {
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      border-left: 4px solid #22c55e;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .right-hud {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .top-btns {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .icon-btn {
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      touch-action: manipulation;
+    }
+    #minimap {
+      width: 116px;
+      height: 116px;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.65);
+      background: rgba(20, 83, 45, 0.88);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+
+    /* Toast Banner */
+    .banner {
+      position: fixed;
+      top: 165px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fde047;
+      border: 1px solid rgba(253, 224, 71, 0.5);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 15;
+      white-space: nowrap;
+    }
+    .banner.show { opacity: 1; }
+
+    /* Virtual Joystick */
+    .joystick-zone {
+      position: fixed;
+      left: 22px;
+      bottom: 22px;
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      touch-action: none;
+      z-index: 10;
+    }
+    .joystick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 54px;
+      height: 54px;
+      margin-left: -27px;
+      margin-top: -27px;
+      border-radius: 50%;
+      background: rgba(250, 204, 21, 0.92);
+      border: 2px solid #fef9c3;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      pointer-events: none;
+    }
+
+    /* Action Buttons */
+    .action-zone {
+      position: fixed;
+      right: 22px;
+      bottom: 24px;
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      z-index: 10;
+    }
+    .act-btn {
+      border: none;
+      border-radius: 50%;
+      font-weight: 800;
+      touch-action: none;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    }
+    .sprint-btn {
+      width: 66px;
+      height: 66px;
+      background: rgba(2, 132, 199, 0.92);
+      color: #fff;
+      border: 2px solid #bae6fd;
+      font-size: 13px;
+    }
+    .sprint-btn.active {
+      background: #eab308;
+      color: #0f172a;
+      border-color: #fef08a;
+    }
+    .fire-btn {
+      width: 88px;
+      height: 88px;
+      background: rgba(220, 38, 38, 0.94);
+      color: #fff;
+      border: 3px solid #fecaca;
+      font-size: 15px;
+    }
+    .fire-btn:active, .fire-btn.active {
+      transform: scale(0.94);
+      background: #f97316;
+    }
+
+    /* Overlay (Pause / Game Over) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+    }
+    .overlay.show { display: flex; }
+    .card {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 18px;
+      padding: 24px;
+      width: min(330px, 88vw);
+      text-align: center;
+    }
+    .card h2 { color: #fde047; margin-bottom: 10px; font-size: 22px; }
+    .card p { font-size: 13px; color: #cbd5e1; margin-bottom: 18px; line-height: 1.5; }
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: #eab308;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud-top">
+    <div class="stats">
+      <div class="bar-wrap">
+        <div class="bar-fill hp-fill" id="hpBar"></div>
+        <div class="bar-label" id="hpText">❤️ লাইফ: ১০০</div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-fill st-fill" id="stBar"></div>
+        <div class="bar-label" id="stText">⚡ স্ট্যামিনা: ১০০%</div>
+      </div>
+      <div class="chips">
+        <div class="chip" id="levelChip">লেভেল ১</div>
+        <div class="chip" id="scoreChip">পয়েন্ট: ০</div>
+      </div>
+      <div class="mission-box" id="missionBox">🎯 মিশন: শত্রু ও গাড়ি প্রতিহত করুন</div>
+    </div>
+
+    <div class="right-hud">
+      <div class="top-btns">
+        <button class="icon-btn" id="camBtn" type="button">📷 রিসেট</button>
+        <button class="icon-btn" id="pauseBtn" type="button">⏸ পজ</button>
+      </div>
+      <canvas id="minimap" width="116" height="116"></canvas>
+    </div>
+  </div>
+
+  <div class="banner" id="banner">লেভেল ১ শুরু!</div>
+
+  <div class="joystick-zone" id="joystickZone">
+    <div class="joystick-knob" id="joystickKnob"></div>
+  </div>
+
+  <div class="action-zone">
+    <button class="act-btn sprint-btn" id="sprintBtn" type="button">দৌড়</button>
+    <button class="act-btn fire-btn" id="fireBtn" type="button">ফায়ার</button>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="card">
+      <h2 id="overlayTitle">গেম পজ করা হয়েছে</h2>
+      <p id="overlayDesc">ধাপ ৫: মিশন, শত্রু AI, গাড়ি ও পয়েন্ট সিস্টেম।</p>
+      <button class="primary-btn" id="overlayBtn" type="button">চালিয়ে যান</button>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // ১. দৃশ্য ও ক্যামেরা
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.Fog(0x87ceeb, 45, 130);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 250);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.domElement.className = 'game-canvas';
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    // ২. আলো
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.1);
+    sunLight.position.set(30, 45, 25);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.left = -45;
+    sunLight.shadow.camera.right = 45;
+    sunLight.shadow.camera.top = 45;
+    sunLight.shadow.camera.bottom = -45;
+    scene.add(sunLight);
+
+    // ৩. পরিবেশ ও রক্ষা জোন
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(140, 140),
+      new THREE.MeshStandardMaterial({ color: 0x4d9a3e, roughness: 0.9 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x9c7f5b, roughness: 1 });
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(8, 120), roadMat);
+    road.rotation.x = -Math.PI / 2;
+    road.position.set(0, 0.03, 0);
+    road.receiveShadow = true;
+    scene.add(road);
+
+    const crossRoad = new THREE.Mesh(new THREE.PlaneGeometry(70, 5), roadMat);
+    crossRoad.rotation.x = -Math.PI / 2;
+    crossRoad.position.set(0, 0.04, -5);
+    crossRoad.receiveShadow = true;
+    scene.add(crossRoad);
+
+    const river = new THREE.Mesh(
+      new THREE.PlaneGeometry(18, 140),
+      new THREE.MeshStandardMaterial({ color: 0x1d8cf8, roughness: 0.15, metalness: 0.25, transparent: true, opacity: 0.9 })
+    );
+    river.rotation.x = -Math.PI / 2;
+    river.position.set(34, 0.06, 0);
+    scene.add(river);
+
+    // গ্রামের কেন্দ্র রক্ষা রিং
+    const defenseZonePos = { x: 0, z: -5, radius: 9 };
+    const zoneRing = new THREE.Mesh(
+      new THREE.RingGeometry(defenseZonePos.radius - 0.35, defenseZonePos.radius, 36),
+      new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+    );
+    zoneRing.rotation.x = -Math.PI / 2;
+    zoneRing.position.set(defenseZonePos.x, 0.08, defenseZonePos.z);
+    scene.add(zoneRing);
+
+    const houseCoords = [
+      [-11, -16, Math.PI / 2, 0xf5e6c8, 0xb94a3e],
+      [-13, 6, Math.PI / 2, 0xe8d9b5, 0x3b6e8c],
+      [11, -18, -Math.PI / 2, 0xf2e8cf, 0x9e3f2d],
+      [12, 8, -Math.PI / 2, 0xede0d4, 0x6b705c],
+      [-22, -16, 0, 0xf4ecd8, 0xa44a3f]
+    ];
+
+    houseCoords.forEach(([x, z, rotY, wallColor, roofColor]) => {
+      const house = new THREE.Group();
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(5, 3.2, 4), new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.85 }));
+      wall.position.y = 1.6;
+      wall.castShadow = true;
+      wall.receiveShadow = true;
+      house.add(wall);
+
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(4.2, 2.4, 4), new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.7 }));
+      roof.position.y = 4.4;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      house.add(roof);
+
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.8, 0.15), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
+      door.position.set(0, 0.9, 2.02);
+      house.add(door);
+
+      house.position.set(x, 0, z);
+      house.rotation.y = rotY;
+      scene.add(house);
+    });
+
+    const treeCoords = [
+      [-7, -26, 1.1], [-18, -26, 1.3], [-26, -8, 1.0], [-20, 14, 1.2],
+      [-8, 18, 0.9], [7, -28, 1.2], [19, -25, 1.0], [21, -8, 1.3],
+      [20, 14, 1.1], [8, 22, 1.0], [23, 2, 0.9], [-28, 6, 1.2]
+    ];
+    treeCoords.forEach(([x, z, s]) => {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 2.6, 8), new THREE.MeshStandardMaterial({ color: 0x6d4c41 }));
+      trunk.position.y = 1.3;
+      trunk.castShadow = true;
+      tree.add(trunk);
+
+      const leaves = new THREE.Mesh(new THREE.ConeGeometry(1.9, 4.2, 8), new THREE.MeshStandardMaterial({ color: 0x2e7d32 }));
+      leaves.position.y = 4.1;
+      leaves.castShadow = true;
+      tree.add(leaves);
+
+      tree.position.set(x, 0, z);
+      tree.scale.setScalar(s);
+      scene.add(tree);
+    });
+
+    // ৪. সৈনিক চরিত্র
+    const soldier = new THREE.Group();
+    const uniformMat = new THREE.MeshStandardMaterial({ color: 0x3b5323, roughness: 0.8 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xd9a077, roughness: 0.7 });
+    const gearMat = new THREE.MeshStandardMaterial({ color: 0x22252a, roughness: 0.6 });
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.5), uniformMat);
+    torso.position.y = 1.65;
+    torso.castShadow = true;
+    soldier.add(torso);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), skinMat);
+    head.position.y = 2.55;
+    head.castShadow = true;
+    soldier.add(head);
+
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.37, 12, 8, 0, Math.PI * 2, 0, Math.PI / 1.7), uniformMat);
+    helmet.position.y = 2.68;
+    helmet.castShadow = true;
+    soldier.add(helmet);
+
+    function createLimb(w, h, d, yOffset, mat) {
+      const pivot = new THREE.Group();
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.y = yOffset;
+      mesh.castShadow = true;
+      pivot.add(mesh);
+      return pivot;
+    }
+
+    const leftLeg = createLimb(0.32, 1.0, 0.34, -0.5, uniformMat);
+    leftLeg.position.set(-0.22, 1.05, 0);
+    soldier.add(leftLeg);
+
+    const rightLeg = createLimb(0.32, 1.0, 0.34, -0.5, uniformMat);
+    rightLeg.position.set(0.22, 1.05, 0);
+    soldier.add(rightLeg);
+
+    const leftArm = createLimb(0.26, 0.9, 0.26, -0.4, uniformMat);
+    leftArm.position.set(-0.62, 2.15, 0);
+    soldier.add(leftArm);
+
+    const rightArm = createLimb(0.26, 0.9, 0.26, -0.4, uniformMat);
+    rightArm.position.set(0.62, 2.15, 0);
+
+    const rifle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 1.15), gearMat);
+    rifle.position.set(0, -0.68, 0.45);
+    rightArm.add(rifle);
+
+    const muzzleFlash = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xfde047 })
+    );
+    muzzleFlash.position.set(0, -0.68, 1.12);
+    muzzleFlash.visible = false;
+    rightArm.add(muzzleFlash);
+
+    soldier.add(rightArm);
+    soldier.position.set(0, 0, 10);
+    scene.add(soldier);
+
+    // ৫. গেম স্টেট, মিশন ও HUD
+    const state = {
+      hp: 100,
+      stamina: 100,
+      score: 0,
+      level: 1,
+      paused: false,
+      gameOver: false,
+      fireCooldown: 0,
+      flashTimer: 0,
+      enemiesLeft: 0,
+      vehiclesLeft: 0,
+      damageCooldown: 0
+    };
+
+    const hpBar = document.getElementById('hpBar');
+    const hpText = document.getElementById('hpText');
+    const stBar = document.getElementById('stBar');
+    const stText = document.getElementById('stText');
+    const levelChip = document.getElementById('levelChip');
+    const scoreChip = document.getElementById('scoreChip');
+    const missionBox = document.getElementById('missionBox');
+    const banner = document.getElementById('banner');
+    let bannerTimer = 0;
+
+    function showBanner(msg) {
+      banner.textContent = msg;
+      banner.classList.add('show');
+      bannerTimer = 2.2;
+    }
+
+    function updateHUD() {
+      hpBar.style.width = `${Math.max(0, state.hp)}%`;
+      hpText.textContent = `❤️ লাইফ: ${Math.round(state.hp)}`;
+      stBar.style.width = `${Math.max(0, state.stamina)}%`;
+      stText.textContent = `⚡ স্ট্যামিনা: ${Math.round(state.stamina)}%`;
+      levelChip.textContent = `লেভেল ${state.level}`;
+      scoreChip.textContent = `পয়েন্ট: ${state.score}`;
+      missionBox.textContent = `🎯 মিশন: শত্রু ${state.enemiesLeft} | গাড়ি ${state.vehiclesLeft}`;
+    }
+
+    // ৬. শত্রু ও গাড়ি স্পন
+    const enemies = [];
+    const vehicles = [];
+
+    function createEnemyMesh() {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.85, 1.5, 0.5),
+        new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.7 })
+      );
+      body.position.y = 1.1;
+      body.castShadow = true;
+      g.add(body);
+
+      const head = new THREE.Mesh(
+        new THREE.BoxGeometry(0.5, 0.5, 0.5),
+        new THREE.MeshStandardMaterial({ color: 0x334155 })
+      );
+      head.position.y = 2.15;
+      g.add(head);
+      return g;
+    }
+
+    function createVehicleMesh() {
+      const g = new THREE.Group();
+      const chassis = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 1.4, 4.6),
+        new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.6 })
+      );
+      chassis.position.y = 1.05;
+      chassis.castShadow = true;
+      g.add(chassis);
+
+      const cabin = new THREE.Mesh(
+        new THREE.BoxGeometry(2.1, 1.1, 1.8),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
+      );
+      cabin.position.set(0, 2.0, 0.8);
+      g.add(cabin);
+      return g;
+    }
+
+    function spawnLevel(levelNum) {
+      enemies.forEach((e) => scene.remove(e.mesh));
+      vehicles.forEach((v) => scene.remove(v.mesh));
+      enemies.length = 0;
+      vehicles.length = 0;
+
+      const enemyCount = 2 + levelNum;
+      const vehicleCount = Math.min(3, levelNum);
+
+      const spawnPoints = [
+        [-28, -32], [20, -34], [-34, 18], [18, 28], [-16, -38]
+      ];
+
+      for (let i = 0; i < enemyCount; i++) {
+        const [sx, sz] = spawnPoints[i % spawnPoints.length];
+        const mesh = createEnemyMesh();
+        mesh.position.set(sx, 0, sz);
+        scene.add(mesh);
+        enemies.push({ mesh, hp: 40 + levelNum * 10, speed: 2.6 + levelNum * 0.35 });
+      }
+
+      for (let i = 0; i < vehicleCount; i++) {
+        const mesh = createVehicleMesh();
+        mesh.position.set((i - 1) * 2.2, 0, -44 - i * 14);
+        scene.add(mesh);
+        vehicles.push({ mesh, hp: 90 + levelNum * 25, speed: 6.5 + levelNum * 0.8 });
+      }
+
+      state.enemiesLeft = enemies.length;
+      state.vehiclesLeft = vehicles.length;
+      showBanner(`লেভেল ${levelNum} শুরু! গ্রাম রক্ষা করুন`);
+      updateHUD();
+    }
+
+    // ৭. বুলেট সিস্টেম
+    const bullets = [];
+    function fireBullet() {
+      if (state.fireCooldown > 0 || state.paused || state.gameOver) return;
+      state.fireCooldown = 0.2;
+      state.flashTimer = 0.06;
+      muzzleFlash.visible = true;
+
+      const dir = new THREE.Vector3(Math.sin(soldier.rotation.y), 0, Math.cos(soldier.rotation.y)).normalize();
+      const bullet = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 6, 6),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+      );
+      bullet.position.copy(soldier.position).add(new THREE.Vector3(0, 1.5, 0)).addScaledVector(dir, 1.3);
+      scene.add(bullet);
+      bullets.push({ mesh: bullet, dir, life: 1.3 });
+    }
+
+    // ৮. কন্ট্রোল
+    const keys = { w: false, a: false, s: false, d: false, shift: false };
+    const joyVec = { x: 0, y: 0 };
+    let sprintToggle = false;
+    let firingHeld = false;
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.w = true;
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.s = true;
+      if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.a = true;
+      if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.d = true;
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.shift = true;
+      if (e.code === 'Space') firingHeld = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.w = false;
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.s = false;
+      if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.a = false;
+      if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.d = false;
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.shift = false;
+      if (e.code === 'Space') firingHeld = false;
+    });
+
+    const zone = document.getElementById('joystickZone');
+    const knob = document.getElementById('joystickKnob');
+    let joyPointerId = null;
+    const maxRadius = 38;
+
+    function updateJoystick(clientX, clientY) {
+      const rect = zone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxRadius) {
+        dx = (dx / dist) * maxRadius;
+        dy = (dy / dist) * maxRadius;
+      }
+      knob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyVec.x = dx / maxRadius;
+      joyVec.y = dy / maxRadius;
+    }
+
+    zone.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      joyPointerId = e.pointerId;
+      zone.setPointerCapture(e.pointerId);
+      updateJoystick(e.clientX, e.clientY);
+    });
+    zone.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== joyPointerId) return;
+      updateJoystick(e.clientX, e.clientY);
+    });
+    function releaseJoystick(e) {
+      if (e.pointerId !== joyPointerId) return;
+      joyPointerId = null;
+      joyVec.x = 0;
+      joyVec.y = 0;
+      knob.style.transform = 'translate(0px, 0px)';
+    }
+    zone.addEventListener('pointerup', releaseJoystick);
+    zone.addEventListener('pointercancel', releaseJoystick);
+
+    const sprintBtn = document.getElementById('sprintBtn');
+    sprintBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sprintToggle = !sprintToggle;
+      sprintBtn.classList.toggle('active', sprintToggle);
+    });
+
+    const fireBtn = document.getElementById('fireBtn');
+    fireBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); firingHeld = true; fireBtn.classList.add('active'); fireBullet(); });
+    const stopFire = () => { firingHeld = false; fireBtn.classList.remove('active'); };
+    fireBtn.addEventListener('pointerup', stopFire);
+    fireBtn.addEventListener('pointerleave', stopFire);
+    fireBtn.addEventListener('pointercancel', stopFire);
+
+    const overlay = document.getElementById('overlay');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlayDesc = document.getElementById('overlayDesc');
+    const overlayBtn = document.getElementById('overlayBtn');
+
+    document.getElementById('pauseBtn').addEventListener('click', () => {
+      if (state.gameOver) return;
+      state.paused = true;
+      overlayTitle.textContent = 'গেম পজ করা হয়েছে';
+      overlayDesc.textContent = `লেভেল ${state.level} | পয়েন্ট: ${state.score}`;
+      overlayBtn.textContent = 'চালিয়ে যান';
+      overlay.classList.add('show');
+    });
+
+    overlayBtn.addEventListener('click', () => {
+      if (state.gameOver) {
+        state.hp = 100;
+        state.stamina = 100;
+        state.score = 0;
+        state.level = 1;
+        state.gameOver = false;
+        state.paused = false;
+        soldier.position.set(0, 0, 10);
+        overlay.classList.remove('show');
+        spawnLevel(1);
+      } else {
+        state.paused = false;
+        overlay.classList.remove('show');
+      }
+    });
+
+    const camOffset = new THREE.Vector3(0, 8, 13);
+    const currentCamPos = new THREE.Vector3(0, 11, 25);
+    document.getElementById('camBtn').addEventListener('click', () => {
+      currentCamPos.copy(soldier.position).add(camOffset);
+    });
+
+    // ৯. মিনি-ম্যাপ
+    const miniCanvas = document.getElementById('minimap');
+    const miniCtx = miniCanvas.getContext('2d');
+    function drawMinimap() {
+      const w = miniCanvas.width;
+      const h = miniCanvas.height;
+      miniCtx.clearRect(0, 0, w, h);
+
+      const toMap = (x, z) => [((x + 55) / 110) * w, ((z + 55) / 110) * h];
+
+      // নদী
+      miniCtx.fillStyle = '#38bdf8';
+      const [rx] = toMap(25, 0);
+      miniCtx.fillRect(rx, 0, w - rx, h);
+
+      // রাস্তা
+      miniCtx.fillStyle = '#d6b485';
+      const [roadX] = toMap(-4, 0);
+      miniCtx.fillRect(roadX, 0, 8, h);
+
+      // রক্ষা জোন
+      const [zx, zz] = toMap(defenseZonePos.x, defenseZonePos.z);
+      miniCtx.strokeStyle = '#22c55e';
+      miniCtx.lineWidth = 1.5;
+      miniCtx.beginPath();
+      miniCtx.arc(zx, zz, 9, 0, Math.PI * 2);
+      miniCtx.stroke();
+
+      // শত্রু
+      miniCtx.fillStyle = '#ef4444';
+      enemies.forEach((e) => {
+        const [ex, ez] = toMap(e.mesh.position.x, e.mesh.position.z);
+        miniCtx.fillRect(ex - 2.5, ez - 2.5, 5, 5);
+      });
+
+      // গাড়ি
+      miniCtx.fillStyle = '#f97316';
+      vehicles.forEach((v) => {
+        const [vx, vz] = toMap(v.mesh.position.x, v.mesh.position.z);
+        miniCtx.fillRect(vx - 3.5, vz - 3.5, 7, 7);
+      });
+
+      // সৈনিক
+      const [sx, sz] = toMap(soldier.position.x, soldier.position.z);
+      miniCtx.fillStyle = '#fde047';
+      miniCtx.beginPath();
+      miniCtx.arc(sx, sz, 4.5, 0, Math.PI * 2);
+      miniCtx.fill();
+    }
+
+    // ১০. মেইন লুপ
+    const clock = new THREE.Clock();
+    let walkTime = 0;
+
+    function triggerGameOver() {
+      state.gameOver = true;
+      overlayTitle.textContent = 'মিশন ব্যর্থ!';
+      overlayDesc.textContent = `লেভেল ${state.level} পর্যন্ত পৌঁছেছেন। মোট পয়েন্ট: ${state.score}`;
+      overlayBtn.textContent = 'আবার শুরু করুন';
+      overlay.classList.add('show');
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (bannerTimer > 0) {
+        bannerTimer -= dt;
+        if (bannerTimer <= 0) banner.classList.remove('show');
+      }
+
+      if (!state.paused && !state.gameOver) {
+        const keyX = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+        const keyZ = (keys.s ? 1 : 0) - (keys.w ? 1 : 0);
+        const moveVec = new THREE.Vector3(
+          Math.abs(joyVec.x) > 0.08 ? joyVec.x : keyX,
+          0,
+          Math.abs(joyVec.y) > 0.08 ? joyVec.y : keyZ
+        );
+
+        const wantsSprint = keys.shift || sprintToggle;
+        const canSprint = wantsSprint && state.stamina > 3 && moveVec.lengthSq() > 0.02;
+
+        if (moveVec.lengthSq() > 0.02) {
+          if (moveVec.length() > 1) moveVec.normalize();
+          const speed = canSprint ? 11.5 : 6.2;
+          soldier.position.addScaledVector(moveVec, speed * dt);
+          soldier.position.x = THREE.MathUtils.clamp(soldier.position.x, -48, 23);
+          soldier.position.z = THREE.MathUtils.clamp(soldier.position.z, -48, 48);
+          soldier.rotation.y = Math.atan2(moveVec.x, moveVec.z);
+
+          walkTime += dt * (canSprint ? 14 : 8.5);
+          const swing = Math.sin(walkTime) * (canSprint ? 0.8 : 0.48);
+          leftLeg.rotation.x = swing;
+          rightLeg.rotation.x = -swing;
+          leftArm.rotation.x = -swing * 0.8;
+          rightArm.rotation.x = -0.3 + swing * 0.35;
+
+          if (canSprint) state.stamina = Math.max(0, state.stamina - 26 * dt);
+          else state.stamina = Math.min(100, state.stamina + 14 * dt);
+        } else {
+          leftLeg.rotation.x *= 0.85;
+          rightLeg.rotation.x *= 0.85;
+          leftArm.rotation.x *= 0.85;
+          rightArm.rotation.x = THREE.MathUtils.lerp(rightArm.rotation.x, -0.25, 0.15);
+          state.stamina = Math.min(100, state.stamina + 20 * dt);
+        }
+
+        if (firingHeld) fireBullet();
+        if (state.fireCooldown > 0) state.fireCooldown -= dt;
+        if (state.damageCooldown > 0) state.damageCooldown -= dt;
+        if (state.flashTimer > 0) {
+          state.flashTimer -= dt;
+          if (state.flashTimer <= 0) muzzleFlash.visible = false;
+        }
+
+        // শত্রু AI আপডেট
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const e = enemies[i];
+          const toSoldier = soldier.position.clone().sub(e.mesh.position);
+          toSoldier.y = 0;
+          const dist = toSoldier.length();
+          if (dist > 1.3) {
+            toSoldier.normalize();
+            e.mesh.position.addScaledVector(toSoldier, e.speed * dt);
+            e.mesh.rotation.y = Math.atan2(toSoldier.x, toSoldier.z);
+          } else if (state.damageCooldown <= 0) {
+            state.hp -= 12;
+            state.damageCooldown = 0.9;
+          }
+        }
+
+        // গাড়ি আপডেট
+        for (let i = vehicles.length - 1; i >= 0; i--) {
+          const v = vehicles[i];
+          v.mesh.position.z += v.speed * dt;
+          if (v.mesh.position.z > 48) {
+            v.mesh.position.z = -46;
+            state.hp -= 15;
+          }
+          if (v.mesh.position.distanceTo(soldier.position) < 3.2 && state.damageCooldown <= 0) {
+            state.hp -= 20;
+            state.damageCooldown = 1.0;
+          }
+        }
+
+        // বুলেট বনাম শত্রু ও গাড়ি
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          const b = bullets[i];
+          b.mesh.position.addScaledVector(b.dir, 38 * dt);
+          b.life -= dt;
+          let hit = false;
+
+          for (let j = enemies.length - 1; j >= 0; j--) {
+            const e = enemies[j];
+            if (b.mesh.position.distanceTo(e.mesh.position.clone().add(new THREE.Vector3(0, 1.3, 0))) < 1.35) {
+              e.hp -= 25;
+              hit = true;
+              if (e.hp <= 0) {
+                scene.remove(e.mesh);
+                enemies.splice(j, 1);
+                state.score += 50;
+              }
+              break;
+            }
+          }
+
+          if (!hit) {
+            for (let k = vehicles.length - 1; k >= 0; k--) {
+              const v = vehicles[k];
+              if (b.mesh.position.distanceTo(v.mesh.position.clone().add(new THREE.Vector3(0, 1.3, 0))) < 2.6) {
+                v.hp -= 25;
+                hit = true;
+                if (v.hp <= 0) {
+                  scene.remove(v.mesh);
+                  vehicles.splice(k, 1);
+                  state.score += 120;
+                }
+                break;
+              }
+            }
+          }
+
+          if (hit || b.life <= 0) {
+            scene.remove(b.mesh);
+            bullets.splice(i, 1);
+          }
+        }
+
+        state.enemiesLeft = enemies.length;
+        state.vehiclesLeft = vehicles.length;
+
+        if (state.hp <= 0) {
+          state.hp = 0;
+          updateHUD();
+          triggerGameOver();
+        } else if (state.enemiesLeft === 0 && state.vehiclesLeft === 0) {
+          state.level += 1;
+          state.score += 200;
+          state.hp = Math.min(100, state.hp + 25);
+          spawnLevel(state.level);
+        }
+
+        const desiredCamPos = soldier.position.clone().add(camOffset);
+        currentCamPos.lerp(desiredCamPos, 0.08);
+        camera.position.copy(currentCamPos);
+        camera.lookAt(soldier.position.x, soldier.position.y + 1.8, soldier.position.z);
+
+        updateHUD();
+        drawMinimap();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    spawnLevel(1);
+    animate();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>গ্রাম রক্ষা অভিযান — ধাপ ৬ (সাউন্ড ও গ্রাফিক্স)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body {
+      overflow: hidden;
+      background: #87ceeb;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    canvas.game-canvas { display: block; width: 100vw; height: 100dvh; }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .stats {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 185px;
+    }
+    .bar-wrap {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 3px;
+      position: relative;
+      height: 22px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+    .hp-fill { background: linear-gradient(90deg, #dc2626, #f97316); width: 100%; }
+    .st-fill { background: linear-gradient(90deg, #0284c7, #38bdf8); width: 100%; }
+    .bar-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    }
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: rgba(15, 23, 42, 0.85);
+      color: #fde047;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .mission-box {
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      border-left: 4px solid #22c55e;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .right-hud {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .top-btns {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .icon-btn {
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      touch-action: manipulation;
+    }
+    .icon-btn.muted { opacity: 0.6; color: #fca5a5; }
+    #minimap {
+      width: 116px;
+      height: 116px;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.65);
+      background: rgba(20, 83, 45, 0.88);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+
+    /* Toast Banner */
+    .banner {
+      position: fixed;
+      top: 165px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fde047;
+      border: 1px solid rgba(253, 224, 71, 0.5);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 15;
+      white-space: nowrap;
+    }
+    .banner.show { opacity: 1; }
+
+    /* Virtual Joystick */
+    .joystick-zone {
+      position: fixed;
+      left: 22px;
+      bottom: 22px;
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      touch-action: none;
+      z-index: 10;
+    }
+    .joystick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 54px;
+      height: 54px;
+      margin-left: -27px;
+      margin-top: -27px;
+      border-radius: 50%;
+      background: rgba(250, 204, 21, 0.92);
+      border: 2px solid #fef9c3;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      pointer-events: none;
+    }
+
+    /* Action Buttons */
+    .action-zone {
+      position: fixed;
+      right: 22px;
+      bottom: 24px;
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      z-index: 10;
+    }
+    .act-btn {
+      border: none;
+      border-radius: 50%;
+      font-weight: 800;
+      touch-action: none;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    }
+    .sprint-btn {
+      width: 66px;
+      height: 66px;
+      background: rgba(2, 132, 199, 0.92);
+      color: #fff;
+      border: 2px solid #bae6fd;
+      font-size: 13px;
+    }
+    .sprint-btn.active {
+      background: #eab308;
+      color: #0f172a;
+      border-color: #fef08a;
+    }
+    .fire-btn {
+      width: 88px;
+      height: 88px;
+      background: rgba(220, 38, 38, 0.94);
+      color: #fff;
+      border: 3px solid #fecaca;
+      font-size: 15px;
+    }
+    .fire-btn:active, .fire-btn.active {
+      transform: scale(0.94);
+      background: #f97316;
+    }
+
+    /* Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+    }
+    .overlay.show { display: flex; }
+    .card {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 18px;
+      padding: 24px;
+      width: min(330px, 88vw);
+      text-align: center;
+    }
+    .card h2 { color: #fde047; margin-bottom: 10px; font-size: 22px; }
+    .card p { font-size: 13px; color: #cbd5e1; margin-bottom: 18px; line-height: 1.5; }
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: #eab308;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud-top">
+    <div class="stats">
+      <div class="bar-wrap">
+        <div class="bar-fill hp-fill" id="hpBar"></div>
+        <div class="bar-label" id="hpText">❤️ লাইফ: ১০০</div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-fill st-fill" id="stBar"></div>
+        <div class="bar-label" id="stText">⚡ স্ট্যামিনা: ১০০%</div>
+      </div>
+      <div class="chips">
+        <div class="chip" id="levelChip">লেভেল ১</div>
+        <div class="chip" id="scoreChip">পয়েন্ট: ০</div>
+      </div>
+      <div class="mission-box" id="missionBox">🎯 মিশন: শত্রু ও গাড়ি প্রতিহত করুন</div>
+    </div>
+
+    <div class="right-hud">
+      <div class="top-btns">
+        <button class="icon-btn" id="soundBtn" type="button">🔊 সাউন্ড</button>
+        <button class="icon-btn" id="camBtn" type="button">📷 রিসেট</button>
+        <button class="icon-btn" id="pauseBtn" type="button">⏸ পজ</button>
+      </div>
+      <canvas id="minimap" width="116" height="116"></canvas>
+    </div>
+  </div>
+
+  <div class="banner" id="banner">লেভেল ১ শুরু!</div>
+
+  <div class="joystick-zone" id="joystickZone">
+    <div class="joystick-knob" id="joystickKnob"></div>
+  </div>
+
+  <div class="action-zone">
+    <button class="act-btn sprint-btn" id="sprintBtn" type="button">দৌড়</button>
+    <button class="act-btn fire-btn" id="fireBtn" type="button">ফায়ার</button>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="card">
+      <h2 id="overlayTitle">গেম পজ করা হয়েছে</h2>
+      <p id="overlayDesc">ধাপ ৬: সাউন্ড, মিউজিক ও উন্নত গ্রাফিক্স।</p>
+      <button class="primary-btn" id="overlayBtn" type="button">চালিয়ে যান</button>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // ০. Web Audio API সাউন্ড ও মিউজিক ইঞ্জিন
+    const audioCtxRef = { ctx: null, muted: false, bgTimer: null };
+
+    function ensureAudio() {
+      if (audioCtxRef.muted) return null;
+      if (!audioCtxRef.ctx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtxRef.ctx = new Ctx();
+        startAmbientMusic();
+      }
+      if (audioCtxRef.ctx.state === 'suspended') {
+        audioCtxRef.ctx.resume().catch(() => {});
+      }
+      return audioCtxRef.ctx;
+    }
+
+    function playTone(freq, duration, type = 'sine', gainVal = 0.08, slideTo = null) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function playExplosion(intensity = 1) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const len = Math.floor(ctx.sampleRate * 0.28 * intensity);
+      const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 320;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.16 * intensity;
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start();
+    }
+
+    function startAmbientMusic() {
+      if (audioCtxRef.bgTimer) return;
+      const notes = [196, 220, 261.63, 293.66, 261.63, 220];
+      let idx = 0;
+      audioCtxRef.bgTimer = setInterval(() => {
+        if (audioCtxRef.muted || !audioCtxRef.ctx || audioCtxRef.ctx.state !== 'running') return;
+        playTone(notes[idx % notes.length], 0.45, 'triangle', 0.018);
+        idx++;
+      }, 650);
+    }
+
+    // ১. দৃশ্য ও ক্যামেরা
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x7cc6fe);
+    scene.fog = new THREE.FogExp2(0x9ad1f5, 0.0085);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 280);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.domElement.className = 'game-canvas';
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    document.body.appendChild(renderer.domElement);
+
+    // ২. প্রাকৃতিক টেক্সচার জেনারেটর (CanvasTexture)
+    function makeGrassTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#47943b';
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 2400; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(134,239,172,0.22)' : 'rgba(20,83,45,0.24)';
+        ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 5);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(18, 18);
+      return tex;
+    }
+
+    function makeRoadTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#9b7b56';
+      ctx.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 900; i++) {
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(40,25,10,0.14)';
+        ctx.fillRect(Math.random() * 128, Math.random() * 128, 3, 3);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 16);
+      return tex;
+    }
+
+    // ৩. আলো ও আকাশের উপাদান
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x365314, 0.85));
+    const sunLight = new THREE.DirectionalLight(0xfff1c9, 1.35);
+    sunLight.position.set(32, 48, 24);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.left = -50;
+    sunLight.shadow.camera.right = 50;
+    sunLight.shadow.camera.top = 50;
+    sunLight.shadow.camera.bottom = -50;
+    scene.add(sunLight);
+
+    // সূর্য ও মেঘ
+    const sunMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(6, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a })
+    );
+    sunMesh.position.set(65, 58, -70);
+    scene.add(sunMesh);
+
+    const clouds = [];
+    for (let i = 0; i < 8; i++) {
+      const cg = new THREE.Group();
+      for (let p = 0; p < 3; p++) {
+        const puff = new THREE.Mesh(
+          new THREE.SphereGeometry(3.2 + p * 0.8, 10, 8),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 })
+        );
+        puff.position.set(p * 3.1, (p % 2) * 0.6, 0);
+        cg.add(puff);
+      }
+      cg.position.set(-60 + i * 22, 26 + (i % 3) * 4, -35 + (i % 4) * 18);
+      scene.add(cg);
+      clouds.push(cg);
+    }
+
+    // ৪. পরিবেশ ও রক্ষা জোন
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(160, 160),
+      new THREE.MeshStandardMaterial({ map: makeGrassTexture(), roughness: 0.92 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const roadTex = makeRoadTexture();
+    const road = new THREE.Mesh(
+      new THREE.PlaneGeometry(8.5, 130),
+      new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.95 })
+    );
+    road.rotation.x = -Math.PI / 2;
+    road.position.set(0, 0.03, 0);
+    road.receiveShadow = true;
+    scene.add(road);
+
+    const crossRoad = new THREE.Mesh(
+      new THREE.PlaneGeometry(72, 5.5),
+      new THREE.MeshStandardMaterial({ color: 0x9b7b56, roughness: 0.95 })
+    );
+    crossRoad.rotation.x = -Math.PI / 2;
+    crossRoad.position.set(0, 0.04, -5);
+    crossRoad.receiveShadow = true;
+    scene.add(crossRoad);
+
+    const riverMat = new THREE.MeshStandardMaterial({
+      color: 0x0ea5e9,
+      roughness: 0.14,
+      metalness: 0.35,
+      transparent: true,
+      opacity: 0.88
+    });
+    const river = new THREE.Mesh(new THREE.PlaneGeometry(18, 160), riverMat);
+    river.rotation.x = -Math.PI / 2;
+    river.position.set(34, 0.06, 0);
+    scene.add(river);
+
+    const defenseZonePos = { x: 0, z: -5, radius: 9 };
+    const zoneRing = new THREE.Mesh(
+      new THREE.RingGeometry(defenseZonePos.radius - 0.38, defenseZonePos.radius, 40),
+      new THREE.MeshBasicMaterial({ color: 0x4ade80, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+    );
+    zoneRing.rotation.x = -Math.PI / 2;
+    zoneRing.position.set(defenseZonePos.x, 0.08, defenseZonePos.z);
+    scene.add(zoneRing);
+
+    const houseCoords = [
+      [-11, -16, Math.PI / 2, 0xf5e6c8, 0xb94a3e],
+      [-13, 6, Math.PI / 2, 0xe8d9b5, 0x3b6e8c],
+      [11, -18, -Math.PI / 2, 0xf2e8cf, 0x9e3f2d],
+      [12, 8, -Math.PI / 2, 0xede0d4, 0x6b705c],
+      [-22, -16, 0, 0xf4ecd8, 0xa44a3f]
+    ];
+
+    houseCoords.forEach(([x, z, rotY, wallColor, roofColor]) => {
+      const house = new THREE.Group();
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.2, 4.2), new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.85 }));
+      wall.position.y = 1.6;
+      wall.castShadow = true;
+      wall.receiveShadow = true;
+      house.add(wall);
+
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(4.4, 2.5, 4), new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.65 }));
+      roof.position.y = 4.45;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      house.add(roof);
+
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.8, 0.16), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
+      door.position.set(0, 0.9, 2.12);
+      house.add(door);
+
+      const winMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0x713f12, emissiveIntensity: 0.35 });
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.8, 0.16), winMat);
+      win.position.set(1.5, 1.8, 2.12);
+      house.add(win);
+
+      house.position.set(x, 0, z);
+      house.rotation.y = rotY;
+      scene.add(house);
+    });
+
+    const treeCoords = [
+      [-7, -26, 1.1], [-18, -26, 1.3], [-26, -8, 1.0], [-20, 14, 1.2],
+      [-8, 18, 0.9], [7, -28, 1.2], [19, -25, 1.0], [21, -8, 1.3],
+      [20, 14, 1.1], [8, 22, 1.0], [23, 2, 0.9], [-28, 6, 1.2]
+    ];
+    treeCoords.forEach(([x, z, s]) => {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.44, 2.6, 8), new THREE.MeshStandardMaterial({ color: 0x6d4c41 }));
+      trunk.position.y = 1.3;
+      trunk.castShadow = true;
+      tree.add(trunk);
+
+      const leaves = new THREE.Mesh(new THREE.ConeGeometry(1.95, 4.3, 8), new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.8 }));
+      leaves.position.y = 4.1;
+      leaves.castShadow = true;
+      tree.add(leaves);
+
+      tree.position.set(x, 0, z);
+      tree.scale.setScalar(s);
+      scene.add(tree);
+    });
+
+    // ৫. সৈনিক চরিত্র
+    const soldier = new THREE.Group();
+    const uniformMat = new THREE.MeshStandardMaterial({ color: 0x3b5323, roughness: 0.8 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xd9a077, roughness: 0.7 });
+    const gearMat = new THREE.MeshStandardMaterial({ color: 0x22252a, roughness: 0.6 });
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.5), uniformMat);
+    torso.position.y = 1.65;
+    torso.castShadow = true;
+    soldier.add(torso);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), skinMat);
+    head.position.y = 2.55;
+    head.castShadow = true;
+    soldier.add(head);
+
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.37, 12, 8, 0, Math.PI * 2, 0, Math.PI / 1.7), uniformMat);
+    helmet.position.y = 2.68;
+    helmet.castShadow = true;
+    soldier.add(helmet);
+
+    function createLimb(w, h, d, yOffset, mat) {
+      const pivot = new THREE.Group();
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.y = yOffset;
+      mesh.castShadow = true;
+      pivot.add(mesh);
+      return pivot;
+    }
+
+    const leftLeg = createLimb(0.32, 1.0, 0.34, -0.5, uniformMat);
+    leftLeg.position.set(-0.22, 1.05, 0);
+    soldier.add(leftLeg);
+
+    const rightLeg = createLimb(0.32, 1.0, 0.34, -0.5, uniformMat);
+    rightLeg.position.set(0.22, 1.05, 0);
+    soldier.add(rightLeg);
+
+    const leftArm = createLimb(0.26, 0.9, 0.26, -0.4, uniformMat);
+    leftArm.position.set(-0.62, 2.15, 0);
+    soldier.add(leftArm);
+
+    const rightArm = createLimb(0.26, 0.9, 0.26, -0.4, uniformMat);
+    rightArm.position.set(0.62, 2.15, 0);
+
+    const rifle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 1.15), gearMat);
+    rifle.position.set(0, -0.68, 0.45);
+    rightArm.add(rifle);
+
+    const muzzleFlash = new THREE.Mesh(
+      new THREE.SphereGeometry(0.26, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xfde047 })
+    );
+    muzzleFlash.position.set(0, -0.68, 1.12);
+    muzzleFlash.visible = false;
+    rightArm.add(muzzleFlash);
+
+    soldier.add(rightArm);
+    soldier.position.set(0, 0, 10);
+    scene.add(soldier);
+
+    // ৬. পার্টিক্যাল বিস্ফোরণ ইফেক্ট
+    const particles = [];
+    function spawnExplosion(pos, color = 0xf97316, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const p = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28, 0.28, 0.28),
+          new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xfde047 : color })
+        );
+        p.position.copy(pos).add(new THREE.Vector3(0, 1.1, 0));
+        const vel = new THREE.Vector3(
+          (Math.random() - 0.5) * 12,
+          2 + Math.random() * 7,
+          (Math.random() - 0.5) * 12
+        );
+        scene.add(p);
+        particles.push({ mesh: p, vel, life: 0.55 + Math.random() * 0.25 });
+      }
+    }
+
+    // ৭. গেম স্টেট, মিশন ও HUD
+    const state = {
+      hp: 100,
+      stamina: 100,
+      score: 0,
+      level: 1,
+      paused: false,
+      gameOver: false,
+      fireCooldown: 0,
+      flashTimer: 0,
+      enemiesLeft: 0,
+      vehiclesLeft: 0,
+      damageCooldown: 0
+    };
+
+    const hpBar = document.getElementById('hpBar');
+    const hpText = document.getElementById('hpText');
+    const stBar = document.getElementById('stBar');
+    const stText = document.getElementById('stText');
+    const levelChip = document.getElementById('levelChip');
+    const scoreChip = document.getElementById('scoreChip');
+    const missionBox = document.getElementById('missionBox');
+    const banner = document.getElementById('banner');
+    let bannerTimer = 0;
+
+    function showBanner(msg) {
+      banner.textContent = msg;
+      banner.classList.add('show');
+      bannerTimer = 2.2;
+    }
+
+    function updateHUD() {
+      hpBar.style.width = `${Math.max(0, state.hp)}%`;
+      hpText.textContent = `❤️ লাইফ: ${Math.round(state.hp)}`;
+      stBar.style.width = `${Math.max(0, state.stamina)}%`;
+      stText.textContent = `⚡ স্ট্যামিনা: ${Math.round(state.stamina)}%`;
+      levelChip.textContent = `লেভেল ${state.level}`;
+      scoreChip.textContent = `পয়েন্ট: ${state.score}`;
+      missionBox.textContent = `🎯 মিশন: শত্রু ${state.enemiesLeft} | গাড়ি ${state.vehiclesLeft}`;
+    }
+
+    // ৮. শত্রু ও গাড়ি স্পন
+    const enemies = [];
+    const vehicles = [];
+
+    function createEnemyMesh() {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.85, 1.5, 0.5),
+        new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.7 })
+      );
+      body.position.y = 1.1;
+      body.castShadow = true;
+      g.add(body);
+
+      const head = new THREE.Mesh(
+        new THREE.BoxGeometry(0.5, 0.5, 0.5),
+        new THREE.MeshStandardMaterial({ color: 0x334155 })
+      );
+      head.position.y = 2.15;
+      g.add(head);
+      return g;
+    }
+
+    function createVehicleMesh() {
+      const g = new THREE.Group();
+      const chassis = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 1.4, 4.6),
+        new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.55 })
+      );
+      chassis.position.y = 1.05;
+      chassis.castShadow = true;
+      g.add(chassis);
+
+      const cabin = new THREE.Mesh(
+        new THREE.BoxGeometry(2.1, 1.1, 1.8),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35 })
+      );
+      cabin.position.set(0, 2.0, 0.8);
+      g.add(cabin);
+      return g;
+    }
+
+    function spawnLevel(levelNum) {
+      enemies.forEach((e) => scene.remove(e.mesh));
+      vehicles.forEach((v) => scene.remove(v.mesh));
+      enemies.length = 0;
+      vehicles.length = 0;
+
+      const enemyCount = 2 + levelNum;
+      const vehicleCount = Math.min(3, levelNum);
+      const spawnPoints = [[-28, -32], [20, -34], [-34, 18], [18, 28], [-16, -38]];
+
+      for (let i = 0; i < enemyCount; i++) {
+        const [sx, sz] = spawnPoints[i % spawnPoints.length];
+        const mesh = createEnemyMesh();
+        mesh.position.set(sx, 0, sz);
+        scene.add(mesh);
+        enemies.push({ mesh, hp: 40 + levelNum * 10, speed: 2.6 + levelNum * 0.35 });
+      }
+
+      for (let i = 0; i < vehicleCount; i++) {
+        const mesh = createVehicleMesh();
+        mesh.position.set((i - 1) * 2.2, 0, -44 - i * 14);
+        scene.add(mesh);
+        vehicles.push({ mesh, hp: 90 + levelNum * 25, speed: 6.5 + levelNum * 0.8 });
+      }
+
+      state.enemiesLeft = enemies.length;
+      state.vehiclesLeft = vehicles.length;
+      showBanner(`লেভেল ${levelNum} শুরু! গ্রাম রক্ষা করুন`);
+      updateHUD();
+    }
+
+    // ৯. বুলেট সিস্টেম
+    const bullets = [];
+    function fireBullet() {
+      if (state.fireCooldown > 0 || state.paused || state.gameOver) return;
+      state.fireCooldown = 0.2;
+      state.flashTimer = 0.06;
+      muzzleFlash.visible = true;
+      playTone(540, 0.07, 'sawtooth', 0.06, 140);
+
+      const dir = new THREE.Vector3(Math.sin(soldier.rotation.y), 0, Math.cos(soldier.rotation.y)).normalize();
+      const bullet = new THREE.Mesh(
+        new THREE.SphereGeometry(0.17, 6, 6),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+      );
+      bullet.position.copy(soldier.position).add(new THREE.Vector3(0, 1.5, 0)).addScaledVector(dir, 1.3);
+      scene.add(bullet);
+      bullets.push({ mesh: bullet, dir, life: 1.3 });
+    }
+
+    // ১০. কন্ট্রোল
+    const keys = { w: false, a: false, s: false, d: false, shift: false };
+    const joyVec = { x: 0, y: 0 };
+    let sprintToggle = false;
+    let firingHeld = false;
+
+    window.addEventListener('keydown', (e) => {
+      ensureAudio();
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.w = true;
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.s = true;
+      if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.a = true;
+      if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.d = true;
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.shift = true;
+      if (e.code === 'Space') firingHeld = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.w = false;
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.s = false;
+      if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.a = false;
+      if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.d = false;
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.shift = false;
+      if (e.code === 'Space') firingHeld = false;
+    });
+
+    const zone = document.getElementById('joystickZone');
+    const knob = document.getElementById('joystickKnob');
+    let joyPointerId = null;
+    const maxRadius = 38;
+
+    function updateJoystick(clientX, clientY) {
+      const rect = zone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxRadius) {
+        dx = (dx / dist) * maxRadius;
+        dy = (dy / dist) * maxRadius;
+      }
+      knob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyVec.x = dx / maxRadius;
+      joyVec.y = dy / maxRadius;
+    }
+
+    zone.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      ensureAudio();
+      joyPointerId = e.pointerId;
+      zone.setPointerCapture(e.pointerId);
+      updateJoystick(e.clientX, e.clientY);
+    });
+    zone.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== joyPointerId) return;
+      updateJoystick(e.clientX, e.clientY);
+    });
+    function releaseJoystick(e) {
+      if (e.pointerId !== joyPointerId) return;
+      joyPointerId = null;
+      joyVec.x = 0;
+      joyVec.y = 0;
+      knob.style.transform = 'translate(0px, 0px)';
+    }
+    zone.addEventListener('pointerup', releaseJoystick);
+    zone.addEventListener('pointercancel', releaseJoystick);
+
+    const sprintBtn = document.getElementById('sprintBtn');
+    sprintBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      ensureAudio();
+      sprintToggle = !sprintToggle;
+      sprintBtn.classList.toggle('active', sprintToggle);
+    });
+
+    const fireBtn = document.getElementById('fireBtn');
+    fireBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      ensureAudio();
+      firingHeld = true;
+      fireBtn.classList.add('active');
+      fireBullet();
+    });
+    const stopFire = () => { firingHeld = false; fireBtn.classList.remove('active'); };
+    fireBtn.addEventListener('pointerup', stopFire);
+    fireBtn.addEventListener('pointerleave', stopFire);
+    fireBtn.addEventListener('pointercancel', stopFire);
+
+    const soundBtn = document.getElementById('soundBtn');
+    soundBtn.addEventListener('click', () => {
+      audioCtxRef.muted = !audioCtxRef.muted;
+      soundBtn.classList.toggle('muted', audioCtxRef.muted);
+      soundBtn.textContent = audioCtxRef.muted ? '🔇 মিউট' : '🔊 সাউন্ড';
+      if (!audioCtxRef.muted) ensureAudio();
+    });
+
+    const overlay = document.getElementById('overlay');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlayDesc = document.getElementById('overlayDesc');
+    const overlayBtn = document.getElementById('overlayBtn');
+
+    document.getElementById('pauseBtn').addEventListener('click', () => {
+      if (state.gameOver) return;
+      state.paused = true;
+      overlayTitle.textContent = 'গেম পজ করা হয়েছে';
+      overlayDesc.textContent = `লেভেল ${state.level} | পয়েন্ট: ${state.score}`;
+      overlayBtn.textContent = 'চালিয়ে যান';
+      overlay.classList.add('show');
+    });
+
+    overlayBtn.addEventListener('click', () => {
+      ensureAudio();
+      if (state.gameOver) {
+        state.hp = 100; state.stamina = 100; state.score = 0; state.level = 1;
+        state.gameOver = false; state.paused = false;
+        soldier.position.set(0, 0, 10);
+        overlay.classList.remove('show');
+        spawnLevel(1);
+      } else {
+        state.paused = false;
+        overlay.classList.remove('show');
+      }
+    });
+
+    const camOffset = new THREE.Vector3(0, 8, 13);
+    const currentCamPos = new THREE.Vector3(0, 11, 25);
+    document.getElementById('camBtn').addEventListener('click', () => {
+      currentCamPos.copy(soldier.position).add(camOffset);
+    });
+
+    // ১১. মিনি-ম্যাপ
+    const miniCanvas = document.getElementById('minimap');
+    const miniCtx = miniCanvas.getContext('2d');
+    function drawMinimap() {
+      const w = miniCanvas.width, h = miniCanvas.height;
+      miniCtx.clearRect(0, 0, w, h);
+      const toMap = (x, z) => [((x + 55) / 110) * w, ((z + 55) / 110) * h];
+
+      miniCtx.fillStyle = '#38bdf8';
+      const [rx] = toMap(25, 0);
+      miniCtx.fillRect(rx, 0, w - rx, h);
+
+      miniCtx.fillStyle = '#d6b485';
+      const [roadX] = toMap(-4, 0);
+      miniCtx.fillRect(roadX, 0, 8, h);
+
+      const [zx, zz] = toMap(defenseZonePos.x, defenseZonePos.z);
+      miniCtx.strokeStyle = '#22c55e';
+      miniCtx.lineWidth = 1.5;
+      miniCtx.beginPath();
+      miniCtx.arc(zx, zz, 9, 0, Math.PI * 2);
+      miniCtx.stroke();
+
+      miniCtx.fillStyle = '#ef4444';
+      enemies.forEach((e) => {
+        const [ex, ez] = toMap(e.mesh.position.x, e.mesh.position.z);
+        miniCtx.fillRect(ex - 2.5, ez - 2.5, 5, 5);
+      });
+
+      miniCtx.fillStyle = '#f97316';
+      vehicles.forEach((v) => {
+        const [vx, vz] = toMap(v.mesh.position.x, v.mesh.position.z);
+        miniCtx.fillRect(vx - 3.5, vz - 3.5, 7, 7);
+      });
+
+      const [sx, sz] = toMap(soldier.position.x, soldier.position.z);
+      miniCtx.fillStyle = '#fde047';
+      miniCtx.beginPath();
+      miniCtx.arc(sx, sz, 4.5, 0, Math.PI * 2);
+      miniCtx.fill();
+    }
+
+    // ১২. মেইন লুপ
+    const clock = new THREE.Clock();
+    let walkTime = 0;
+
+    function triggerGameOver() {
+      state.gameOver = true;
+      playTone(220, 0.45, 'sawtooth', 0.09, 75);
+      overlayTitle.textContent = 'মিশন ব্যর্থ!';
+      overlayDesc.textContent = `লেভেল ${state.level} পর্যন্ত পৌঁছেছেন। মোট পয়েন্ট: ${state.score}`;
+      overlayBtn.textContent = 'আবার শুরু করুন';
+      overlay.classList.add('show');
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      // মেঘ ও নদীর ঢেউ
+      clouds.forEach((c) => {
+        c.position.x += dt * 1.4;
+        if (c.position.x > 85) c.position.x = -85;
+      });
+      riverMat.opacity = 0.84 + Math.sin(clock.elapsedTime * 3) * 0.06;
+
+      if (bannerTimer > 0) {
+        bannerTimer -= dt;
+        if (bannerTimer <= 0) banner.classList.remove('show');
+      }
+
+      if (!state.paused && !state.gameOver) {
+        const keyX = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+        const keyZ = (keys.s ? 1 : 0) - (keys.w ? 1 : 0);
+        const moveVec = new THREE.Vector3(
+          Math.abs(joyVec.x) > 0.08 ? joyVec.x : keyX,
+          0,
+          Math.abs(joyVec.y) > 0.08 ? joyVec.y : keyZ
+        );
+
+        const wantsSprint = keys.shift || sprintToggle;
+        const canSprint = wantsSprint && state.stamina > 3 && moveVec.lengthSq() > 0.02;
+
+        if (moveVec.lengthSq() > 0.02) {
+          if (moveVec.length() > 1) moveVec.normalize();
+          const speed = canSprint ? 11.5 : 6.2;
+          soldier.position.addScaledVector(moveVec, speed * dt);
+          soldier.position.x = THREE.MathUtils.clamp(soldier.position.x, -48, 23);
+          soldier.position.z = THREE.MathUtils.clamp(soldier.position.z, -48, 48);
+          soldier.rotation.y = Math.atan2(moveVec.x, moveVec.z);
+
+          walkTime += dt * (canSprint ? 14 : 8.5);
+          const swing = Math.sin(walkTime) * (canSprint ? 0.8 : 0.48);
+          leftLeg.rotation.x = swing;
+          rightLeg.rotation.x = -swing;
+          leftArm.rotation.x = -swing * 0.8;
+          rightArm.rotation.x = -0.3 + swing * 0.35;
+
+          if (canSprint) state.stamina = Math.max(0, state.stamina - 26 * dt);
+          else state.stamina = Math.min(100, state.stamina + 14 * dt);
+        } else {
+          leftLeg.rotation.x *= 0.85;
+          rightLeg.rotation.x *= 0.85;
+          leftArm.rotation.x *= 0.85;
+          rightArm.rotation.x = THREE.MathUtils.lerp(rightArm.rotation.x, -0.25, 0.15);
+          state.stamina = Math.min(100, state.stamina + 20 * dt);
+        }
+
+        if (firingHeld) fireBullet();
+        if (state.fireCooldown > 0) state.fireCooldown -= dt;
+        if (state.damageCooldown > 0) state.damageCooldown -= dt;
+        if (state.flashTimer > 0) {
+          state.flashTimer -= dt;
+          if (state.flashTimer <= 0) muzzleFlash.visible = false;
+        }
+
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const e = enemies[i];
+          const toSoldier = soldier.position.clone().sub(e.mesh.position);
+          toSoldier.y = 0;
+          const dist = toSoldier.length();
+          if (dist > 1.3) {
+            toSoldier.normalize();
+            e.mesh.position.addScaledVector(toSoldier, e.speed * dt);
+            e.mesh.rotation.y = Math.atan2(toSoldier.x, toSoldier.z);
+          } else if (state.damageCooldown <= 0) {
+            state.hp -= 12;
+            state.damageCooldown = 0.9;
+            playTone(160, 0.15, 'square', 0.06, 80);
+          }
+        }
+
+        for (let i = vehicles.length - 1; i >= 0; i--) {
+          const v = vehicles[i];
+          v.mesh.position.z += v.speed * dt;
+          if (v.mesh.position.z > 48) {
+            v.mesh.position.z = -46;
+            state.hp -= 15;
+            playExplosion(0.7);
+          }
+          if (v.mesh.position.distanceTo(soldier.position) < 3.2 && state.damageCooldown <= 0) {
+            state.hp -= 20;
+            state.damageCooldown = 1.0;
+            playExplosion(0.8);
+          }
+        }
+
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          const b = bullets[i];
+          b.mesh.position.addScaledVector(b.dir, 38 * dt);
+          b.life -= dt;
+          let hit = false;
+
+          for (let j = enemies.length - 1; j >= 0; j--) {
+            const e = enemies[j];
+            if (b.mesh.position.distanceTo(e.mesh.position.clone().add(new THREE.Vector3(0, 1.3, 0))) < 1.35) {
+              e.hp -= 25;
+              hit = true;
+              playTone(280, 0.06, 'triangle', 0.05);
+              if (e.hp <= 0) {
+                spawnExplosion(e.mesh.position, 0xef4444, 12);
+                playExplosion(0.75);
+                scene.remove(e.mesh);
+                enemies.splice(j, 1);
+                state.score += 50;
+              }
+              break;
+            }
+          }
+
+          if (!hit) {
+            for (let k = vehicles.length - 1; k >= 0; k--) {
+              const v = vehicles[k];
+              if (b.mesh.position.distanceTo(v.mesh.position.clone().add(new THREE.Vector3(0, 1.3, 0))) < 2.6) {
+                v.hp -= 25;
+                hit = true;
+                playTone(220, 0.06, 'square', 0.04);
+                if (v.hp <= 0) {
+                  spawnExplosion(v.mesh.position, 0xf97316, 22);
+                  playExplosion(1.25);
+                  scene.remove(v.mesh);
+                  vehicles.splice(k, 1);
+                  state.score += 120;
+                }
+                break;
+              }
+            }
+          }
+
+          if (hit || b.life <= 0) {
+            scene.remove(b.mesh);
+            bullets.splice(i, 1);
+          }
+        }
+
+        // পার্টিক্যাল আপডেট
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vel.y -= 18 * dt;
+          p.mesh.position.addScaledVector(p.vel, dt);
+          p.mesh.rotation.x += 6 * dt;
+          p.mesh.rotation.y += 6 * dt;
+          p.life -= dt;
+          if (p.life <= 0) {
+            scene.remove(p.mesh);
+            particles.splice(i, 1);
+          }
+        }
+
+        state.enemiesLeft = enemies.length;
+        state.vehiclesLeft = vehicles.length;
+
+        if (state.hp <= 0) {
+          state.hp = 0;
+          updateHUD();
+          triggerGameOver();
+        } else if (state.enemiesLeft === 0 && state.vehiclesLeft === 0) {
+          state.level += 1;
+          state.score += 200;
+          state.hp = Math.min(100, state.hp + 25);
+          playTone(523.25, 0.14, 'triangle', 0.07);
+          setTimeout(() => playTone(659.25, 0.18, 'triangle', 0.07), 120);
+          spawnLevel(state.level);
+        }
+
+        const desiredCamPos = soldier.position.clone().add(camOffset);
+        currentCamPos.lerp(desiredCamPos, 0.08);
+        camera.position.copy(currentCamPos);
+        camera.lookAt(soldier.position.x, soldier.position.y + 1.8, soldier.position.z);
+
+        updateHUD();
+        drawMinimap();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    spawnLevel(1);
+    animate();
+  </script>
+</body>
+</html>
